@@ -87,7 +87,7 @@ For more information about the LGT8F328P, see: https://github.com/AhmedHafez2000
 
 
 ## 2D PCB
-![2D PCB](https://github.com/AhmedHafez2000/DC-Load/blob/main/PCB/2D-TOP.png?raw=true)
+![2D PCB](https://github.com/AhmedHafez2000/DC-Load/blob/main/PCB/2D-Top.png?raw=true)
 ![2D PCB](https://github.com/AhmedHafez2000/DC-Load/blob/main/PCB/2D-Bot.png?raw=true)
 
 ---
