@@ -22,35 +22,10 @@ float linearizeVoltage(float x, float* xValues, float* yValues, int points) {
 }
 
 
-void rotaryISR(){
-  
-    rotary_state_t state = decoder.decode();
-    if (state < CW) //No CCW or CW
-        return;
-    if (state == CCW){Steps--;}    
-    else{Steps++;}
-    Steps = constrain((Steps),0,20);
-}
-
-int EncoderSteps(bool DecEN, bool HunEN, bool ThoEN){
-  
-  if(DecEN == 1){
-    dec = constrain((Steps),0,9);
-  }
-  else if(HunEN == 1){
-    hun = constrain((Steps),0,9);
-  }
-  else if(ThoEN == 1){
-    tho = constrain((Steps),0,20);
-  }
-  return ((dec*10) + (hun*100) + (tho*1000));
-}
-
-
 int Dac_PID(float CT){
   
   // Calculate PID terms
-  error = (CT/30000) - (CIN/30);
+  error = (CT/3000) - (CIN/30);
   integral += error;
   derivative = error - previousError;
   previousError = error;
@@ -78,7 +53,7 @@ void get_values(){
     rawVIN      += analogRead(Vin)  * (referenceVoltage / 4095.0); 
     rawVIN_True += analogRead(Vin_True)  * (referenceVoltage / 4095.0);   
     rawCIN      += analogRead(Cin)  * (referenceVoltage / 4095.0);
-    delay(1);
+    //delay(1);
   }
 
   rawVIN    = rawVIN/50;
@@ -88,6 +63,29 @@ void get_values(){
   VIN = linearizeVoltage(rawVIN, VinVoltagePoints, correspondingVin, numPointsVin) ;
   VIN_True = linearizeVoltage(rawVIN_True, VinTrueVoltagePoints, correspondingVinTrue, numPointsVin_True) ;
   CIN = linearizeVoltage(rawCIN, CinVoltagePoints, correspondingCin, numPointsCin) ;
+
+
+  //Voltage calibration:
+  /*Serial.print("Voltage: ");         
+  Serial.println(rawVIN,4);*/ 
+
+  //True Voltage calibration:
+  /*Serial.print("Voltage: ");         
+  Serial.println(rawVIN_True,4);*/
+
+
+/* Calibration Processs: 
+     Voltage Readings:
+         - We connect an accurate and stable voltage source to input terminals with an accurate voltmeter.
+         - Uncomment Voltage calibration serial print code.
+         - Set the voltage source for an example to 1V then open the terminal to see the MCU readings
+           in my case Input Voltage = 0.087V, record these readings 
+           in the VinVoltagePoints List with respect to corresponding voltages in correspondingVin list.
+         - repeat this step with different voltages until reaching an accurate readings in LCD equal to 
+           voltmeter in our available voltage range, in my case is 0-40V range.
+
+      Current Readings:
+      - There is a calipration code in this project used to calibrate Current in 0-20A range*/
 
 
   if(digitalRead(VinMode)){
@@ -158,19 +156,14 @@ void Safety(){
 
 void mode_calc(){
   
-  if(Sett == 1){
-      SettingValue = EncoderSteps(Dec, Hun, Tho);
-  }
-  
   float controlTarget = 0;
   if(CC == 1 && DSG == 1){
-    if(Volt >= 1 && SettingValue > 0){
+    if(Volt >= 1 && I_Sett > 0){
       
       unsigned long currentMillis1 = millis();
       digitalWrite(OFF_Mode,LOW);
-      
+      controlTarget = I_Sett;
       // Directly use desired current
-      controlTarget = SettingValue; 
       int dacValue = Dac_PID(controlTarget);
 
       // Update MCP4728 DAC
@@ -185,14 +178,14 @@ void mode_calc(){
     else{TurnOFF();}
   }
   if(CP == 1 && DSG == 1){
-    if(Volt >= 1 && SettingValue > 0){
+    if(Volt >= 1 && P_Sett > 0){
     
       unsigned long currentMillis1 = millis();
       digitalWrite(OFF_Mode,LOW);
       
       // I = P / V
-      controlTarget = (SettingValue/100) / Volt; 
-      int dacValue = Dac_PID(controlTarget*1000);
+      controlTarget = P_Sett / (Volt*10); 
+      int dacValue = Dac_PID(controlTarget*100);
       
       // Update MCP4728 DAC
       mcp.setChannelValue(MCP4728_CHANNEL_A, dacValue, MCP4728_VREF_INTERNAL, MCP4728_GAIN_2X);      
@@ -206,14 +199,14 @@ void mode_calc(){
     else{TurnOFF();}
   }
   if(CR == 1 && DSG == 1){
-    if(Volt >= 1 && SettingValue > 0){
+    if(Volt >= 1 && R_Sett > 0){
     
       unsigned long currentMillis1 = millis();
       digitalWrite(OFF_Mode,LOW);
       
-      // I = P / V
-      controlTarget = Volt / (SettingValue/10); 
-      int dacValue = Dac_PID(controlTarget*1000);
+      // I = V / R
+      controlTarget = Volt / (R_Sett); 
+      int dacValue = Dac_PID(controlTarget*100);
       
       // Update MCP4728 DAC
       mcp.setChannelValue(MCP4728_CHANNEL_A, dacValue, MCP4728_VREF_INTERNAL, MCP4728_GAIN_2X);      

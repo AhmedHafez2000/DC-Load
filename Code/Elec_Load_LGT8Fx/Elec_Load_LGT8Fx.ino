@@ -1,6 +1,8 @@
 // Code Created by Make 2 Fix (Eng.Ahmed Hafez)
-//13/12/2024
-//Finished 25/10/2025
+// 13/12/2024
+// Finished 25/10/2025
+// Modified 29/12/2026
+// Version 1.1
 
 #include <avr/io.h>
 #include <avr/interrupt.h>
@@ -78,6 +80,10 @@ float correspondingCin[]     = {0.0,  0.088,  0.163,   0.497,   1.007,  2.023,  
 // The more point is taken the more accurate measured values,but with more memory usage.
 
 
+//CONSTANTS
+#define MAX_Current   1700.0f   // 17.00A  (stored as x100)
+#define MAX_Power     3000.0f   // 300.00W (stored as x10)
+#define MAX_Resistor  999.0f   // 999ohm (stored as x1)
 //variables
 float VIN    = 0;
 float VIN_True  = 0;
@@ -86,18 +92,20 @@ float CIN    = 0;
 float TEMP   = 0;
 float Power  = 0;
 float Energy = 0;
-float SettingValue = 0;
 unsigned long previousMillis = 0;
 unsigned long loop_delay = 100;
 unsigned long currentMillis = 0;
 unsigned long startTime = 0;
-int dec = 0;
-int hun = 0;
-int tho = 0;
 int hours   = 0;
 int minutes = 0;
 int seconds = 0;
-int Steps = 0;
+int Steps   = 0;
+int selectedDigit = 2;     // 0 → 2
+volatile int32_t I_Sett = 000;   // 0–2000  (÷100 = amps,  0.00–20.00 A)  
+volatile int32_t P_Sett = 000;   // 0–3000  (÷10 = wats,   0.00–300.00 W)
+volatile int32_t R_Sett = 999;   // 0–999   (÷1 = ohms,    0–1000 ohm)
+
+
 
 // Thermistor Steinhart-Hart coefficients (specific to your thermistor, adjust if needed)
 const float A = 1.009249522e-03;
@@ -121,9 +129,6 @@ float pidOutput = 0;
 //Latching Parameters
 bool DSG = 0;
 bool Sett = 0;
-bool Dec = 0;
-bool Hun = 0;
-bool Tho = 0;
 bool CC = 1;
 bool CP = 0;
 bool CR = 0;
@@ -232,6 +237,8 @@ void loop() {
   // keep watching the push button:
   button1.tick();
   button2.tick();
+  handleEncoder();
+  
   
   currentMillis = millis();
   mode_calc();

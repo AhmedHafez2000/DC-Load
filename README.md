@@ -72,7 +72,11 @@ For more information about the LGT8F328P, see: https://github.com/AhmedHafez2000
 - There are wire jumpers **must** be added to the board their locations are in Jumper_Location1 and Jumper_Location2 images in Photos folder.
 - You have to burn the **Calibration** code **DC_Load_CAL** first to get the right reading in voltage and current measurement.
 
+---
 
+## What's New
+
+See the [changelog](CHANGELOG.md) for the latest updates.
 
 ---
 

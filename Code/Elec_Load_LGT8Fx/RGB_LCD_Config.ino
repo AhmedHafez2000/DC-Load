@@ -84,57 +84,54 @@ void display_data(){
   }
 
 
+
+  
+
   // SettingValue
   if(CC == 1){
     tft.setTextSize(3);
     tft.setTextColor(0xFB36, ST77XX_BLACK);
-    if(tho < 10){
+    if(I_Sett < 1000){
       tft.fillRect(75, 40, 15, 22, ST77XX_BLACK);
-      tft.setCursor(90, 40);
-      tft.print(tho);
+      tft.setCursor(93, 40);
+      tft.print(I_Sett/100.0f, 2);
     }else{
       tft.setCursor(75, 40);
-      tft.print(tho);}
-    tft.setCursor(107, 40);
-    tft.print(".");
-    tft.setCursor(122, 40);
-    tft.print(hun);
-    tft.setCursor(140, 40);
-    tft.print(dec);
+      tft.print(I_Sett/100.0f, 2);}
   }
+  
   else if(CP == 1){
-      
     tft.setTextSize(3);
     tft.setTextColor(0xFB36, ST77XX_BLACK);
-    if(tho < 10){
-      tft.fillRect(75, 40, 15, 22, ST77XX_BLACK);
-      tft.setCursor(90, 40);
-      tft.print(tho);
-    }else{
-      tft.setCursor(75, 40);
-      tft.print(tho);}
-    tft.setCursor(110, 40);
-    tft.print(hun);
-    tft.setCursor(125, 40);
-    tft.print(".");
-    tft.setCursor(140, 40);
-    tft.print(dec);
+    if(P_Sett < 100){
+      tft.fillRect(75, 40, 34, 22, ST77XX_BLACK);
+      tft.setCursor(113, 40);
+      tft.print(P_Sett/10.0f, 1);
+    }else if(P_Sett < 1000){
+      tft.fillRect(75, 40, 20, 22, ST77XX_BLACK);
+      tft.setCursor(95, 40);
+      tft.print(P_Sett/10.0f, 1);}
+    else{
+      tft.setCursor(77, 40);
+      tft.print(P_Sett/10.0f, 1);}
   }
+  
   else if(CR == 1){
-      
     tft.setTextSize(3);
     tft.setTextColor(0xFB36, ST77XX_BLACK);
-    if(tho < 10){
-      tft.fillRect(86, 40, 18, 22, ST77XX_BLACK);
-      tft.setCursor(104, 40);
-      tft.print(tho);
+    if(R_Sett < 10){
+      tft.fillRect(86, 40, 59, 22, ST77XX_BLACK);
+      tft.setCursor(148, 40);
+      tft.print(R_Sett);
+    }else if(R_Sett < 100){
+      tft.fillRect(86, 40, 42, 22, ST77XX_BLACK);
+      tft.setCursor(130, 40);
+      tft.print(R_Sett);
     }else{
-      tft.setCursor(86, 40);
-      tft.print(tho);}
-    tft.setCursor(122, 40);
-    tft.print(hun);
-    tft.setCursor(140, 40);
-    tft.print(dec);
+      tft.fillRect(86, 40, 24, 22, ST77XX_BLACK);
+      tft.setCursor(112, 40);
+      tft.print(R_Sett);
+    }
   }
 
   // Temperature Printing
@@ -162,163 +159,26 @@ void display_data(){
   }else{tft.print(seconds);}
 }
 
-
-
-// ----- button 1 callback functions
-
-// This function will be called when the button1 was pressed 1 time (and no 2. button press followed).
-void click1() {
-  if(CR == 1 && DSG == 0){
-    tft.setTextSize(3);
-    tft.setTextColor(ST77XX_WHITE,ST77XX_BLACK);
-    tft.setCursor(95, 10);
-    tft.print("CC");
-    tft.setTextColor(0x0638,ST77XX_BLACK);
-    tft.setCursor(170, 40);
-    tft.print("amp");
-    CC = 1;
-    CR = 0;
-    dec = 0;
-    hun = 0;
-    tho = 0;
-    if(Sett == 1 && Tho == 1){  
-      tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
+void UnderLine(int DrawLine) {
+  // Under Line Drawing
+  tft.drawFastHLine(75, 65, 90, ST77XX_BLACK);
+  switch (DrawLine) {
+    case 0:
       tft.drawFastHLine(75, 65, 35, ST77XX_WHITE);
-    }
-    Steps = 0;
+    break;
+    case 1:
+      tft.drawFastHLine(86, 65, 35, ST77XX_WHITE); //If CR mode
+    break;
+    case 2:
+      tft.drawFastHLine(127, 65, 16, ST77XX_WHITE);
+    break;
+    case 3: 
+      tft.drawFastHLine(110, 65, 16, ST77XX_WHITE); //If CP mode
+    break;
+    case 4: 
+      tft.drawFastHLine(145, 65, 16, ST77XX_WHITE);
+    break;
+    default:
+    break;
   }
-  else if(CC == 1 && DSG == 0){
-    tft.setTextSize(3);
-    tft.setTextColor(ST77XX_WHITE,ST77XX_BLACK);
-    tft.setCursor(95, 10);
-    tft.print("CP");
-    tft.setTextColor(0x0638,ST77XX_BLACK);
-    tft.setCursor(170, 40);
-    tft.print("wat");
-    CP = 1;
-    CC = 0;
-    dec = 0;
-    hun = 0;
-    tho = 0;
-    if(Sett == 1){
-      tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
-      if(Hun == 1){
-        tft.drawFastHLine(110, 65, 16, ST77XX_WHITE);
-      }else if(Tho == 1){
-        tft.drawFastHLine(75, 65, 35, ST77XX_WHITE);
-      }else{
-        tft.drawFastHLine(140, 65, 16, ST77XX_WHITE);
-      }
-    }
-    Steps = 0;
-  }
-  else if(CP == 1 && DSG == 0){
-    tft.setTextSize(3);
-    tft.setTextColor(ST77XX_WHITE,ST77XX_BLACK);
-    tft.setCursor(95, 10);
-    tft.print("CR");
-    tft.setTextColor(0x0638,ST77XX_BLACK);
-    tft.setCursor(170, 40);
-    tft.print("ohm");
-    CR = 1;
-    CP = 0;
-    dec = 0;
-    hun = 0;
-    tho = 0;
-    if(Sett == 1){
-      tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
-      if(Hun == 1){
-        tft.drawFastHLine(122, 65, 16, ST77XX_WHITE);
-      }else if(Tho == 1){
-        tft.drawFastHLine(86, 65, 35, ST77XX_WHITE);
-      }else{
-        tft.drawFastHLine(140, 65, 16, ST77XX_WHITE);
-      }
-    }
-    Steps = 0;
-  }
-}  // click1
-
-
-// This function will be called when the button1 was pressed 2 times in a short timeframe.
-void doubleclick1() {
-  if(DSG == 1){
-    if(Calc_energy == 1){Calc_energy = 0;}
-    else if(Calc_energy == 0){
-      Calc_energy = 1;
-      Energy = 0;
-      tft.fillRect(85, 185, 120, 30, ST77XX_BLACK);
-    }
-  }
-}  // doubleclick1
-
-
-// This function will be called once, when the button1 is pressed for a long time.
-void longPressStart1() {
-  if(DSG == 0 && Volt >= 1){
-    delay(10);
-    tft.setTextSize(3);
-    tft.setTextColor(ST77XX_GREEN,ST77XX_BLACK);
-    tft.setCursor(170, 10);
-    tft.print("ON ");
-    DSG = 1;
-    startTime = millis();
-  }
-  else{TurnOFF();}
-}  // longPressStart1
-
-
-
-
-// ... and the same for button 2:
-
-void click2() {
-  if(Sett == 1 && Hun == 1){
-    Steps = 0;
-    Tho = 1;
-    Hun = 0;
-    tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
-    if(CR == 1){
-      tft.drawFastHLine(86, 65, 35, ST77XX_WHITE);
-    }
-    else{
-      tft.drawFastHLine(75, 65, 35, ST77XX_WHITE);
-    }
-  }
-  else if(Sett == 1 && Tho == 1){
-    Steps = 0;
-    Dec = 1;
-    Tho = 0;
-    tft.drawFastHLine(75, 65, 80, ST77XX_BLACK);
-    tft.drawFastHLine(140, 65, 16, ST77XX_WHITE);
-  }
-  else if(Sett == 1 && Dec == 1){
-    Steps = 0;
-    Hun = 1;
-    Dec = 0;
-    tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
-    if(CP == 1){
-      tft.drawFastHLine(110, 65, 16, ST77XX_WHITE);
-    }
-    else{
-      tft.drawFastHLine(122, 65, 16, ST77XX_WHITE);
-    }
-  }
-}  // click2
-
-
-void longPressStart2() {
-  if(Sett == 0){
-    tft.drawFastHLine(140, 65, 16, ST77XX_WHITE);
-    Sett = 1;
-    Dec = 1;
-  }
-  else{
-    tft.drawFastHLine(75, 65, 85, ST77XX_BLACK);
-    Steps = 0;
-    Sett = 0;
-    Dec = 0;
-    Hun = 0;
-    Tho = 0;
-  }
-}  // longPressStart2
+}
